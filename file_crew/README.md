@@ -4,7 +4,7 @@ Welcome to the FileCrew Crew project, powered by [crewAI](https://crewai.com). T
 
 ## Installation
 
-Ensure you have Python >=3.10 <3.13 installed on your system. This project uses [UV](https://docs.astral.sh/uv/) for dependency management and package handling, offering a seamless setup and execution experience.
+Ensure you have Python >=3.10 <3.14 installed on your system (the range in `pyproject.toml`). This project uses [UV](https://docs.astral.sh/uv/) for dependency management and package handling, offering a seamless setup and execution experience.
 
 First, if you haven't already, install uv:
 
@@ -20,7 +20,7 @@ crewai install
 ```
 ### Customizing
 
-**Add your `OPENAI_API_KEY` into the `.env` file**
+**Add your Google AI Studio key as `GOOGLE_API_KEY` (or `GEMINI_API_KEY`) in the `.env` file.** The agent runs on Gemini through `crewai[google-genai]` (`gemini-3.8-flash` unless you set `GEMINI_MODEL`, see `src/file_crew/crew.py`), so no OpenAI key is needed. `crew.py` calls `load_dotenv()`, which searches upward from `src/file_crew/`, so the repository-root `.env` described in `../README.md` works too.
 
 - Modify `src/file_crew/config/agents.yaml` to define your agents
 - Modify `src/file_crew/config/tasks.yaml` to define your tasks
