@@ -4,7 +4,7 @@ Welcome to the FileCrew Crew project, powered by [crewAI](https://crewai.com). T
 
 ## Installation
 
-Ensure you have Python >=3.10 <3.13 installed on your system. This project uses [UV](https://docs.astral.sh/uv/) for dependency management and package handling, offering a seamless setup and execution experience.
+Ensure you have Python >=3.10 <3.14 installed on your system (the range in `pyproject.toml`). This project uses [UV](https://docs.astral.sh/uv/) for dependency management and package handling, offering a seamless setup and execution experience.
 
 First, if you haven't already, install uv:
 
@@ -20,7 +20,7 @@ crewai install
 ```
 ### Customizing
 
-**Add your `OPENAI_API_KEY` into the `.env` file**
+**Add your Google AI Studio key as `GOOGLE_API_KEY` (or `GEMINI_API_KEY`) in the `.env` file.** The agent runs on Gemini through `crewai[google-genai]` (`gemini-3.8-flash` unless you set `GEMINI_MODEL`, see `src/file_crew/crew.py`), so no OpenAI key is needed. `crew.py` calls `load_dotenv()`, which searches upward from `src/file_crew/`, so the repository-root `.env` described in `../README.md` works too.
 
 - Modify `src/file_crew/config/agents.yaml` to define your agents
 - Modify `src/file_crew/config/tasks.yaml` to define your tasks
@@ -29,19 +29,22 @@ crewai install
 
 ## Running the Project
 
-To kickstart your crew of AI agents and begin task execution, run this from the root folder of your project:
+This crew is not meant to be started on its own. The FastAPI app in the repository root (`../app.py`) converts an uploaded PDF to markdown with Docling and calls `run(markdown_content)` from `src/file_crew/main.py`, which returns the structured `ResearchOutput` (summary, key points, insights and so on). Start it from the repository root as described in `../README.md`:
 
 ```bash
-$ crewai run
+python app.py
 ```
 
-This command initializes the file_crew Crew, assembling the agents and assigning them tasks as defined in your configuration.
+`crewai run` in this folder does not work: it runs the `run_crew` script (`file_crew.main:run`) with no arguments, and `run()` needs the document text (`file_text`), so it stops with a `TypeError`. To try the crew without the API, call it from Python in the repository root:
 
-This example, unmodified, will run the create a `report.md` file with the output of a research on LLMs in the root folder.
+```python
+from file_crew.src.file_crew.main import run
+print(run("# My document\n\nSome markdown text to analyse."))
+```
 
 ## Understanding Your Crew
 
-The file_crew Crew is composed of multiple AI agents, each with unique roles, goals, and tools. These agents collaborate on a series of tasks, defined in `config/tasks.yaml`, leveraging their collective skills to achieve complex objectives. The `config/agents.yaml` file outlines the capabilities and configurations of each agent in your crew.
+The file_crew Crew has one agent, `researcher` (`config/agents.yaml`), and one task, `research_task` (`config/tasks.yaml`), which analyses the `{file_text}` input and returns the fields of `ResearchOutput` in `crew.py`.
 
 ## Support
 
